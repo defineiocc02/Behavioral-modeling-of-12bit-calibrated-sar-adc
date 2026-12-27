@@ -1,20 +1,20 @@
-# Behavioral-modeling-of-12bit-calibrated-sar-adc
+# <img src="https://raw.githubusercontent.com/defineiocc02/defineiocc02/main/assets/river.svg" alt="" width="34" height="34"> 12 位 SAR ADC 的失配建模与前景校准
 
-![状态](https://img.shields.io/badge/%E7%8A%B6%E6%80%81-%E9%AA%8C%E8%AF%81%E5%AE%8C%E6%88%90-2ea043?style=flat-square) ![类型](https://img.shields.io/badge/%E7%B1%BB%E5%9E%8B-%E8%A1%8C%E4%B8%BA%E7%BA%A7%E5%BB%BA%E6%A8%A1-6e7781?style=flat-square) ![技术栈](https://img.shields.io/badge/%E6%8A%80%E6%9C%AF%E6%A0%88-Python-6e7781?style=flat-square) ![许可](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF-MIT-2ea043?style=flat-square) [![Version](https://img.shields.io/badge/version-3.1.1-17365D)](VERSION) [![CI](https://github.com/defineiocc02/Behavioral-modeling-of-12bit-calibrated-sar-adc/actions/workflows/python-model.yml/badge.svg)](https://github.com/defineiocc02/Behavioral-modeling-of-12bit-calibrated-sar-adc/actions/workflows/python-model.yml)
+电容失配后，哪些误差能靠校准消掉？这个项目把全差分分裂电容阵列、逐次逼近和数字权重估计放进同一个模型，再用可综合 RTL 核对校准过程。
 
-> 12 位全差分 split-CDAC SAR ADC 的行为级建模、前景数字权重校准与可综合校准 RTL。
+[工程架构](docs/ENGINEERING_ARCHITECTURE.md)　·　[验证结果](docs/VALIDATION_STATUS.md)　·　[复现实验](#快速开始)　·　[报告 PDF](docs/final_report.pdf)
 
-## 这是什么
+## 先分清退码的来源
 
-本仓库回答一个主问题：**电容失配会怎样影响 SAR ADC，前景数字权重校准能否把整体性能稳住。**
-噪声不是主线：正式场景使用独立 PER-UNIT 失配（每个单位电容单独抽样后再求和成物理电容组），
-`0.3 mV RMS` 只注入 P0/P1/N0/N1 校准比较，用来解除 lower-SAR 重复测量的确定性量化锁定；
-正常转换、FFT 与 SNDR 路径保持零噪声。
+1. **给解码器真实权重。** [失配扫描](src/python_cal/validation/mismatch_transfer_sweep.py)先排除估计误差和比较器噪声。如果上升斜坡仍然退码，就要检查冗余判决树和输出映射。
+2. **把权重交还给校准器。** [噪声与平均次数扫描](src/python_cal/analysis/sweep_noise_vs_pairs.py)比较不同测量预算下的 SNDR 和已知权重对照之间的差距。
+3. **单独改变扰动。** 在相同的平均次数下，[打开或关闭 dither](src/python_cal/analysis/dither_ablation.py)，观察判决量化对权重估计的影响。
 
-仓库给出从物理单位电容失配到电荷守恒 Python 模型、可综合 calibration/lower-SAR RTL、
-Verilog-A CDAC/comparator 接口、冻结 Monte Carlo 证据与 LaTeX 报告的完整链路。
+正式矩阵对每个单位电容独立采样失配，再求和得到物理电容组。0.3 mV RMS 的噪声只注入 P0、P1、N0、N1 校准比较。正常转换、FFT 和 SNDR 路径保持零噪声。
 
-![](docs/figures/mismatch_report/fig_project_architecture.png)
+实现包括基于电荷守恒的 Python 模型、校准与低位 SAR 的 RTL、Verilog-A 器件接口、[冻结的 Monte Carlo 结果](evidence/mismatch_matrix/)和 LaTeX 报告。
+
+![分裂电容阵列、校准器与数字验证流程](docs/figures/mismatch_report/fig_project_architecture.png)
 
 ## 当前状态
 
@@ -258,7 +258,7 @@ transistor-level, post-layout, or silicon signoff.
 
 ## 相关仓库
 
-暂无直接关联的仓库。
+[数字校准与定点重构](https://github.com/defineiocc02/Digital_process.srcs)展示另一套分体采样架构中的硬件实现。两者的位宽和校准时序分别定义。
 
 ## 许可
 
