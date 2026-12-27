@@ -1,8 +1,10 @@
-# <img src="https://raw.githubusercontent.com/defineiocc02/defineiocc02/main/assets/river.svg" alt="" width="34" height="34"> 12 位 SAR ADC 的失配建模与前景校准
+# <img src="https://raw.githubusercontent.com/defineiocc02/defineiocc02/main/assets/river.svg" alt="" width="34" height="34"> 12-bit SAR ADC Calibration
+
+How much capacitor mismatch can foreground calibration correct? This project pairs a charge-conserving Python model with synthesizable RTL. The [100-seed stress test](docs/VALIDATION_STATUS.md) shows why a good spectrum can still hide static errors.
+
+[Architecture](docs/ENGINEERING_ARCHITECTURE.md)　·　[Validation](docs/VALIDATION_STATUS.md)　·　[Reproduce](#快速开始)　·　[Report (PDF)](docs/final_report.pdf)
 
 电容失配后，哪些误差能靠校准消掉？这个项目把全差分分裂电容阵列、逐次逼近和数字权重估计放进同一个模型，再用可综合 RTL 核对校准过程。
-
-[工程架构](docs/ENGINEERING_ARCHITECTURE.md)　·　[验证结果](docs/VALIDATION_STATUS.md)　·　[复现实验](#快速开始)　·　[报告 PDF](docs/final_report.pdf)
 
 ## 先分清退码的来源
 
